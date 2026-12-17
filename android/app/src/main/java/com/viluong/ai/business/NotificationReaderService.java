@@ -30,10 +30,8 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Date;
 import java.util.HashSet;
-import java.util.Iterator;
 import java.util.List;
 import java.util.Locale;
-import java.util.Map;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 
@@ -386,12 +384,15 @@ public class NotificationReaderService extends NotificationListenerService {
     }
 
     private void purgeExpiredDedupeEntries(long now) {
-        Iterator> it = recentMessageCache.entrySet().iterator();
-        while (it.hasNext()) {
-            Map.Entry<String, Long> entry = it.next();
-            if (entry.getValue() == null || (now - entry.getValue()) >= DEDUPE_WINDOW_MS) {
-                it.remove();
+        List<String> expiredKeys = new ArrayList<>();
+        for (String key : recentMessageCache.keySet()) {
+            Long ts = recentMessageCache.get(key);
+            if (ts == null || (now - ts) >= DEDUPE_WINDOW_MS) {
+                expiredKeys.add(key);
             }
+        }
+        for (String key : expiredKeys) {
+            recentMessageCache.remove(key);
         }
     }
 
@@ -720,12 +721,15 @@ public class NotificationReaderService extends NotificationListenerService {
         }
 
         long now = System.currentTimeMillis();
-        Iterator> it = activeIncomingCalls.entrySet().iterator();
-        while (it.hasNext()) {
-            Map.Entry<String, Long> e = it.next();
-            if (e.getValue() == null || (now - e.getValue()) > 25000L) {
-                it.remove();
+        List<String> staleCalls = new ArrayList<>();
+        for (String callKey : activeIncomingCalls.keySet()) {
+            Long ts = activeIncomingCalls.get(callKey);
+            if (ts == null || (now - ts) > 25000L) {
+                staleCalls.add(callKey);
             }
+        }
+        for (String callKey : staleCalls) {
+            activeIncomingCalls.remove(callKey);
         }
         String callSig = pkg + "|" + stripAccentsLower(callerDisplay);
         Long prevCallTs = activeIncomingCalls.get(callSig);
@@ -947,4 +951,4 @@ public class NotificationReaderService extends NotificationListenerService {
         }
         super.onDestroy();
     }
-}
+                }
