@@ -46,7 +46,7 @@ public final class MediaPlaybackManager {
 
     private static volatile MediaPlaybackManager instance;
 
-    private final Context appContext;
+    private Context appContext;
     private final Handler mainHandler = new Handler(Looper.getMainLooper());
     private final ExecutorService artworkExecutor = Executors.newSingleThreadExecutor();
 
