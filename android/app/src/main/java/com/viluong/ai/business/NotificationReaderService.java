@@ -386,7 +386,7 @@ public class NotificationReaderService extends NotificationListenerService {
     }
 
     private void purgeExpiredDedupeEntries(long now) {
-        Iterator<Map.Entry<String, Long>> it = recentMessageCache.entrySet().iterator();
+        Iterator> it = recentMessageCache.entrySet().iterator();
         while (it.hasNext()) {
             Map.Entry<String, Long> entry = it.next();
             if (entry.getValue() == null || (now - entry.getValue()) >= DEDUPE_WINDOW_MS) {
@@ -611,7 +611,7 @@ public class NotificationReaderService extends NotificationListenerService {
         }
 
         Bundle extras = notification.extras;
-        if (extras != null && extras.getBoolean(Notification.EXTRA_USES_CHRONOMETER, false)) {
+        if (extras != null && extras.getBoolean(Notification.EXTRA_SHOW_CHRONOMETER, false)) {
             AudioCoordinator.getInstance(this).stopIncomingCallAnnouncement();
             return;
         }
@@ -720,7 +720,7 @@ public class NotificationReaderService extends NotificationListenerService {
         }
 
         long now = System.currentTimeMillis();
-        Iterator<Map.Entry<String, Long>> it = activeIncomingCalls.entrySet().iterator();
+        Iterator> it = activeIncomingCalls.entrySet().iterator();
         while (it.hasNext()) {
             Map.Entry<String, Long> e = it.next();
             if (e.getValue() == null || (now - e.getValue()) > 25000L) {
